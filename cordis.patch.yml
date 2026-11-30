@@ -1,0 +1,3 @@
+- insert:
+    - id: agent-selfcheck
+      name: 'dsh-agent-selfcheck'

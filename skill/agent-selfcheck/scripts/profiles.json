@@ -1,0 +1,157 @@
+{
+  "_readme": "Where each agent platform keeps the files worth checking. Detection is by existence: an entry that matches nothing is simply ignored, so a wrong guess here is harmless. 'items' are globs under the platform home; 'project_items' are globs under each project folder passed with --project. Put the more specific kind first: a file is classified by the first glob that matches it. kinds: instructions, memory_index, memory, skill, agent, command, scheduled, settings, doc.",
+  "claude-code": {
+    "label": "Claude Code",
+    "home_env": "CLAUDE_CONFIG_DIR",
+    "home": ["~/.claude"],
+    "items": [
+      {"kind": "instructions", "glob": "CLAUDE.md", "always_loaded": true},
+      {"kind": "instructions", "glob": "rules/**/*.md", "always_loaded": true},
+      {"kind": "settings", "glob": "settings.json"},
+      {"kind": "settings", "glob": "settings.local.json"},
+      {"kind": "skill", "glob": "skills/**/SKILL.md"},
+      {"kind": "agent", "glob": "agents/**/*.md"},
+      {"kind": "command", "glob": "commands/**/*.md"},
+      {"kind": "command", "glob": "output-styles/**/*.md"},
+      {"kind": "scheduled", "glob": "scheduled-tasks/*/SKILL.md"},
+      {"kind": "memory_index", "glob": "projects/*/memory/MEMORY.md", "always_loaded": true},
+      {"kind": "memory", "glob": "projects/*/memory/*.md"}
+    ],
+    "project_items": [
+      {"kind": "instructions", "glob": "CLAUDE.md", "always_loaded": true},
+      {"kind": "instructions", "glob": "CLAUDE.local.md", "always_loaded": true},
+      {"kind": "instructions", "glob": ".claude/CLAUDE.md", "always_loaded": true},
+      {"kind": "instructions", "glob": ".claude/rules/**/*.md", "always_loaded": true},
+      {"kind": "settings", "glob": ".claude/settings.json"},
+      {"kind": "settings", "glob": ".claude/settings.local.json"},
+      {"kind": "settings", "glob": ".mcp.json"},
+      {"kind": "skill", "glob": ".claude/skills/**/SKILL.md"},
+      {"kind": "agent", "glob": ".claude/agents/**/*.md"},
+      {"kind": "command", "glob": ".claude/commands/**/*.md"}
+    ]
+  },
+  "codex": {
+    "label": "Codex",
+    "home_env": "CODEX_HOME",
+    "home": ["~/.codex"],
+    "items": [
+      {"kind": "instructions", "glob": "AGENTS.md", "always_loaded": true},
+      {"kind": "instructions", "glob": "AGENTS.override.md", "always_loaded": true},
+      {"kind": "settings", "glob": "config.toml"},
+      {"kind": "settings", "glob": "rules/*.rules"},
+      {"kind": "skill", "glob": "skills/**/SKILL.md"},
+      {"kind": "command", "glob": "prompts/**/*.md"},
+      {"kind": "scheduled", "glob": "automations/*/*.toml"},
+      {"kind": "scheduled", "glob": "automations/*/*.md"},
+      {"kind": "memory_index", "glob": "memories/MEMORY.md"},
+      {"kind": "memory", "glob": "memories/*.md"},
+      {"kind": "memory", "glob": "memories_v2/*.md"}
+    ],
+    "project_items": [
+      {"kind": "instructions", "glob": "AGENTS.md", "always_loaded": true},
+      {"kind": "instructions", "glob": "AGENTS.override.md", "always_loaded": true},
+      {"kind": "settings", "glob": ".codex/config.toml"},
+      {"kind": "skill", "glob": ".codex/skills/**/SKILL.md"}
+    ]
+  },
+  "gemini-cli": {
+    "label": "Gemini CLI",
+    "home": ["~/.gemini"],
+    "items": [
+      {"kind": "instructions", "glob": "GEMINI.md", "always_loaded": true},
+      {"kind": "settings", "glob": "settings.json"},
+      {"kind": "skill", "glob": "skills/**/SKILL.md"},
+      {"kind": "command", "glob": "commands/**/*.toml"},
+      {"kind": "instructions", "glob": "extensions/*/GEMINI.md", "always_loaded": true}
+    ],
+    "project_items": [
+      {"kind": "instructions", "glob": "GEMINI.md", "always_loaded": true},
+      {"kind": "settings", "glob": ".gemini/settings.json"},
+      {"kind": "skill", "glob": ".gemini/skills/**/SKILL.md"},
+      {"kind": "command", "glob": ".gemini/commands/**/*.toml"}
+    ]
+  },
+  "cursor": {
+    "label": "Cursor",
+    "home": ["~/.cursor"],
+    "items": [
+      {"kind": "instructions", "glob": "rules/**/*.mdc", "always_loaded": true},
+      {"kind": "instructions", "glob": "rules/**/*.md", "always_loaded": true},
+      {"kind": "settings", "glob": "mcp.json"},
+      {"kind": "skill", "glob": "skills/**/SKILL.md"},
+      {"kind": "command", "glob": "commands/**/*.md"}
+    ],
+    "project_items": [
+      {"kind": "instructions", "glob": ".cursorrules", "always_loaded": true},
+      {"kind": "instructions", "glob": ".cursor/rules/**/*.mdc", "always_loaded": true},
+      {"kind": "instructions", "glob": ".cursor/rules/**/*.md", "always_loaded": true},
+      {"kind": "settings", "glob": ".cursor/mcp.json"}
+    ]
+  },
+  "opencode": {
+    "label": "OpenCode",
+    "home": ["~/.config/opencode"],
+    "items": [
+      {"kind": "instructions", "glob": "AGENTS.md", "always_loaded": true},
+      {"kind": "settings", "glob": "opencode.json"},
+      {"kind": "agent", "glob": "agent/**/*.md"},
+      {"kind": "agent", "glob": "agents/**/*.md"},
+      {"kind": "command", "glob": "command/**/*.md"},
+      {"kind": "command", "glob": "commands/**/*.md"},
+      {"kind": "skill", "glob": "skills/**/SKILL.md"},
+      {"kind": "skill", "glob": "skill/**/SKILL.md"}
+    ],
+    "project_items": [
+      {"kind": "settings", "glob": "opencode.json"},
+      {"kind": "agent", "glob": ".opencode/agent/**/*.md"},
+      {"kind": "command", "glob": ".opencode/command/**/*.md"},
+      {"kind": "skill", "glob": ".opencode/skills/**/SKILL.md"}
+    ]
+  },
+  "deepseek-harness": {
+    "label": "DeepSeek Harness",
+    "home_env": "DSH_HOME",
+    "home": ["~/.dsh"],
+    "items": [
+      {"kind": "instructions", "glob": "AGENTS.md", "always_loaded": true},
+      {"kind": "skill", "glob": "skills/*/SKILL.md"},
+      {"kind": "skill", "glob": "skills/*.md"},
+      {"kind": "settings", "glob": "profiles/*/cordis.patch.yml"},
+      {"kind": "scheduled", "glob": "storages/schedule.json"}
+    ],
+    "project_items": [
+      {"kind": "instructions", "glob": "AGENTS.md", "always_loaded": true},
+      {"kind": "instructions", "glob": "AGENTS.local.md", "always_loaded": true},
+      {"kind": "instructions", "glob": "CLAUDE.md", "always_loaded": true},
+      {"kind": "instructions", "glob": "CLAUDE.local.md", "always_loaded": true},
+      {"kind": "skill", "glob": ".dsh/skills/*/SKILL.md"},
+      {"kind": "skill", "glob": ".dsh/skills/*.md"}
+    ]
+  },
+  "windsurf": {
+    "label": "Windsurf",
+    "home": ["~/.codeium/windsurf"],
+    "items": [
+      {"kind": "instructions", "glob": "memories/global_rules.md", "always_loaded": true},
+      {"kind": "memory", "glob": "memories/*.md"}
+    ],
+    "project_items": [
+      {"kind": "instructions", "glob": ".windsurfrules", "always_loaded": true},
+      {"kind": "instructions", "glob": ".windsurf/rules/**/*.md", "always_loaded": true}
+    ]
+  },
+  "shared": {
+    "label": "Shared conventions (AGENTS.md, .agents, Copilot)",
+    "home": ["~/.agents"],
+    "items": [
+      {"kind": "instructions", "glob": "AGENTS.md", "always_loaded": true},
+      {"kind": "skill", "glob": "skills/**/SKILL.md"}
+    ],
+    "project_items": [
+      {"kind": "instructions", "glob": "AGENTS.md", "always_loaded": true},
+      {"kind": "skill", "glob": ".agents/skills/**/SKILL.md"},
+      {"kind": "instructions", "glob": ".github/copilot-instructions.md", "always_loaded": true},
+      {"kind": "instructions", "glob": ".github/instructions/**/*.md"}
+    ]
+  }
+}

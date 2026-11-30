@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "AI 配置自检",
+    "description": "加上 agent-selfcheck 技能。说一声「自检」，模型就对这台电脑上各家 AI（DeepSeek Harness、Claude Code、Codex、Gemini CLI 等）的说明文件、记忆、技能、定时任务和配置做一次只读检查，写成报告。检查什么都不改；修改只在副本上做，由你审核、由你替换。需要 Python 3.8 以上。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

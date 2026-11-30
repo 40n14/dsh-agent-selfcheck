@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Agent self-check",
+    "description": "Adds the agent-selfcheck skill. Ask for a self-check and the model runs a read-only check of the instruction files, memory notes, skills, scheduled tasks and settings of the AI agents on this computer (DeepSeek Harness, Claude Code, Codex, Gemini CLI and others), then writes a report. Nothing is changed; fixes are made on copies that you review and replace yourself. Needs Python 3.8 or newer.",
+    "detail": "docs/DETAIL.md"
+  }
+}
