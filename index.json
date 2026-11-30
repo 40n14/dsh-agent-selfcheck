@@ -1,0 +1,50 @@
+{
+  "format": 1,
+  "title": {
+    "en": "agent-selfcheck",
+    "zh": "agent-selfcheck"
+  },
+  "description": {
+    "en": "DeepSeek Harness plugins from the agent-selfcheck project.",
+    "zh": "agent-selfcheck 项目的 DeepSeek Harness 插件。"
+  },
+  "plugins": [
+    {
+      "name": "dsh-agent-selfcheck",
+      "title": {
+        "en": "Agent self-check",
+        "zh": "AI 配置自检"
+      },
+      "description": {
+        "en": "Read-only self-check of the instruction files, memory notes, skills, scheduled tasks and settings of the AI agents on this computer. Writes a report; fixes are made on copies you review and replace yourself. Needs Python 3.8+.",
+        "zh": "对这台电脑上各家 AI 的说明文件、记忆、技能、定时任务和配置做只读自检，写成报告；修改只在副本上做，由你审核、由你替换。需要 Python 3.8 以上。"
+      },
+      "icon": "icon.svg",
+      "author": "40n14",
+      "homepage": "https://github.com/40n14/agent-selfcheck",
+      "repository": {
+        "url": "https://github.com/40n14/dsh-agent-selfcheck"
+      },
+      "metadata": {
+        "keywords": [
+          "skill",
+          "self-check",
+          "audit",
+          "memory",
+          "agents"
+        ]
+      },
+      "versions": [
+        {
+          "version": "0.3.0",
+          "publishTimestamp": 1796077609,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/40n14/dsh-agent-selfcheck",
+            "commit": "1e648a8181b21c51c99636e5681c44c1e3839f30"
+          }
+        }
+      ]
+    }
+  ]
+}
