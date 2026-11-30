@@ -1,30 +1,30 @@
 # AI 配置自检
 
-AI 的配置会悄悄变坏：笔记里说「现在」的事几个月前就变了，路径指向删掉的文件夹，两份文件说法不一，每次都要读的文件越攒越大。这个插件加上 **agent-selfcheck** 技能，把这些问题找出来交给你。
+AI 助手的配置容易在无人察觉的情况下劣化：笔记中标注"现在"的内容可能早已过时，路径指向已删除的文件夹，多份文件之间说法矛盾，每次会话都要加载的文件不断膨胀。本插件提供 **agent-selfcheck** 技能，用于发现上述问题并以报告形式呈现。
 
-## 怎么用
+## 用法
 
-开一个会话，说「自检」（或 run a self-check）。模型会：
+开始一个会话，说"自检"（或 run a self-check）。模型将：
 
-1. 列出这台电脑上有哪些 AI；
-2. 按你选的深度扫描：只做脚本的检查、再判断带旧日期的句子（默认）、或者每个文件都通读；
-3. 写出报告，然后停下。
+1. 列出本机检测到的 AI 助手；
+2. 按所选深度扫描配置：仅执行脚本检查项、同时评估带旧日期的条目（默认），或通读所有文件；
+3. 输出报告后停止。
 
-这个技能用 DeepSeek flash 1017 校准，所以 DeepSeek flash 和更强的模型直接开始，不用测。比它弱、或者拿不准的模型，会先问你要不要用样例文件做两分钟摸底。
+该技能以 DeepSeek flash 1017 校准。DeepSeek flash 及更强的模型直接开始，无需摸底测试。较弱或无法确认能力的模型会先询问是否用样例文件进行约两分钟的摸底测试。
 
-## 查什么
+## 检查范围
 
-DeepSeek Harness（`~/.dsh/AGENTS.md`、技能、配置补丁、定时任务）、Claude Code、Codex、Gemini CLI、Cursor、OpenCode、Windsurf，以及共用的 `~/.agents`，还有你点名的项目文件夹。
+DeepSeek Harness（`~/.dsh/AGENTS.md`、技能、配置补丁、定时任务）、Claude Code、Codex、Gemini CLI、Cursor、OpenCode、Windsurf，以及共用的 `~/.agents` 文件夹和用户指定的项目文件夹。
 
-## 安全
+## 安全性
 
-- 检查什么都不改。脚本只往 `~/.agent-selfcheck` 里写自己的记录。
-- 名字里带 `secrets`、`private`、`diary`、`.env`、`credentials`、`sessions` 的一律不打开。
-- 修改只在副本上做。你看改前改后的对照，再自己运行替换命令，它会问你三遍；模型被要求永远不运行它。
-- 模型读到的内容会发给你用的那个模型，和平常的会话一样。如果这台电脑上放着别家 AI 的私人笔记，用 `--platform` 限定只查哪一家。
+- 检查过程不修改任何现有文件。脚本仅在 `~/.agent-selfcheck` 下写入自身记录。
+- 名称中包含 `secrets`、`private`、`diary`、`.env`、`credentials`、`sessions` 的文件和文件夹一律不会被读取。
+- 修改建议写入副本。用户查看修改前后的对照，自行执行替换命令；该命令要求三次确认。模型被明确指示不得执行该命令。
+- 检查过程中模型读取的内容将发送至当前使用的模型，与正常会话一致。若本机存有其他 AI 助手的私有笔记，可通过 `--platform` 参数限定检查范围。
 
-## 需要
+## 环境要求
 
-系统路径上有 Python 3.8 以上（Windows 用 `py`，其他系统用 `python3`），不用装别的东西。
+系统 PATH 中需有 Python 3.8 及以上版本（Windows 上为 `py`，其他系统为 `python3`）。无需安装额外的包。
 
-源码和 GitHub 版：https://github.com/40n14/agent-selfcheck（MIT 许可）。
+源码及 GitHub 版本：https://github.com/40n14/agent-selfcheck（MIT 许可）。

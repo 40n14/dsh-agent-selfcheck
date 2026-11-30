@@ -1,36 +1,36 @@
 # agent-selfcheck
 
-A read-only self-check for an AI agent's own setup: instruction files, memory notes, skills, scheduled tasks and settings. It works with any agent that can run Python, and with models reached only through an API, including small local ones.
+A read-only self-check for an AI agent's own configuration: instruction files, memory notes, skills, scheduled tasks, and settings. It works with any agent capable of running Python, and with models accessible only through an API, including small local ones.
 
 [中文说明](README.zh-CN.md)
 
-## Why
+## Motivation
 
-An agent's setup goes bad quietly. Notes say "currently" about things that changed months ago. Paths point at folders that were deleted. Two files answer the same question differently. Files loaded in every session keep growing. Nobody notices until the agent acts on something that stopped being true.
+An agent's configuration degrades silently. Notes describe the present state of things that changed months ago. Paths reference folders that no longer exist. Two files provide contradictory answers to the same question. Files loaded at every session grow without bound. These issues go unnoticed until the agent acts on information that is no longer accurate.
 
-## How it works
+## How It Works
 
-The job is split three ways.
+The work is divided among three parties.
 
-- **A script** (Python, standard library only) does everything that can be counted or looked up: which files exist, sizes, broken paths, index gaps, exact duplicates, skill headers, dated lines, what changed since the last check.
-- **The model** does the judging a script cannot do.
-- **You** decide how deep to look and what gets fixed. The check changes nothing.
+- **The script** (Python, standard library only) handles everything that can be counted or looked up: file inventory, sizes, broken paths, index gaps, exact duplicates, skill headers, dated lines, and changes since the last check.
+- **The model** performs the judgment that a script cannot.
+- **The operator** decides the depth of inspection and what to fix. The check itself modifies nothing.
 
 ### Calibrated with DeepSeek flash 1017; the practice round is optional
 
-We started with three tiers for small, medium and large models. Then we measured, and six cloud models from four vendors, DeepSeek flash 1017 included, all got full marks on the practice round (see [reference/calibration.md](reference/calibration.md)). Ranking capable models against each other on this task tells you nothing, and testing them every time only spends your quota. So the skill was calibrated with DeepSeek flash 1017, and **a model at least that capable is not tested at all**. A model that is less capable, or that you are not sure of (small local models, mostly), says so and lets you choose whether to run the practice round first. It gives one of three results:
+The project initially defined three tiers for small, medium, and large models. Measurement showed that six cloud models from four vendors, DeepSeek flash 1017 among them, all achieved full marks on the practice round (see [reference/calibration.md](reference/calibration.md)). Ranking capable models against each other on this task yields no useful distinction, and testing them every time only consumes quota. The skill was therefore calibrated with DeepSeek flash 1017, and **a model at least that capable is not tested at all**. A model that is less capable, or whose capability is uncertain (primarily small local models), is identified as such; the operator may then choose whether to run the practice round first. It produces one of three results:
 
 | Result | What the model does in the check |
 |---|---|
-| **passed** | everything, to the depth you choose |
+| **passed** | everything, to the depth chosen |
 | **passed, single lines only** | judges dated lines; does not read whole files for problems |
-| **not passed** | nothing; the report has the script's findings alone |
+| **not passed** | nothing; the report contains the script's findings alone |
 
-The practice round is 20 dated lines to judge (some of them traps that look outdated and are not) and a small workspace of 12 files with planted cross-file problems and traps. Missing a problem and reporting a trap both count against the model. Blind guessing does not reach the pass line.
+The practice round consists of 20 dated lines to judge (some of which are traps that appear outdated but are not) and a small workspace of 12 files with planted cross-file problems and traps. Missing a problem and reporting a trap both count against the model. Blind guessing does not reach the pass line.
 
-### You choose the depth
+### Depth selection
 
-How much a check costs depends on how much is read, and that is your call, not a property of the model.
+The cost of a check depends on how much text is read. This is controlled by the operator, not determined by the model.
 
 | `--depth` | What is done | Cost |
 |---|---|---|
@@ -38,54 +38,54 @@ How much a check costs depends on how much is read, and that is your call, not a
 | `lines` (default) | plus: the model judges the dated lines the script picks out | small |
 | `read` | plus: the model reads every file, compares across files, reviews settings and scheduled tasks | printed in tokens before it starts; can be large |
 
-### What keeps a weak model from doing harm
+### Safeguards against unreliable models
 
 - **The script leads.** At each step it prints one task and the exact command to run next.
-- **Every finding needs a word-for-word quote.** The script checks the quote against the file and throws the finding out if it is not there. Invented findings do not reach the report.
+- **Every finding requires a word-for-word quote.** The script verifies the quote against the file and discards any finding whose quote is not present. Fabricated findings do not reach the report.
 - **Counts and paths come from the script,** not from the model.
-- **The report says what was not checked,** so a narrow check is not mistaken for a clean bill of health.
+- **The report states what was not checked,** so that a narrow check is not mistaken for a clean bill of health.
 - **Nothing is changed** during a check.
 
 ### Fixing without losing data
 
-Tidying is where data gets lost: an agent shortens a note and drops the one line that mattered. So no model, however capable, changes a real file.
+Data loss occurs during tidying: an agent shortens a note and drops the one line that mattered. For this reason, no model, regardless of capability, modifies a real file directly.
 
-1. The agent takes a copy (`fix take`) and edits only the copy. The script keeps a second, untouched copy of the original.
-2. `fix review` writes a before/after document with each change and its reason. It flags files over 300 bytes that shrank to under a third and marks conflicts where someone else changed the real file. If a file is too large to show the comparison, the review gives only the two paths for direct comparison.
-3. You replace the real files yourself with `fix apply` in an interactive terminal. It warns three times that **replacing cannot be undone** and asks for a typed confirmation each time. The script cannot tell whether a person or an AI is typing. AI agents must never run it, including with terminal tools.
+1. The agent takes a copy (`fix take`) and edits only the copy. The script retains a second, untouched copy of the original.
+2. `fix review` produces a before/after document listing each change and its reason. It flags files over 300 bytes that shrank to under a third and marks conflicts where someone else changed the real file. If a file is too large to show the comparison, the review provides only the two paths for direct comparison.
+3. The operator replaces the real files with `fix apply` in an interactive terminal. It warns three times that **replacing cannot be undone** and requires a typed confirmation each time. The script cannot distinguish whether a person or an AI is typing. AI agents must never run it, including with terminal tools.
 
-The originals stay in the fix folder until you delete them. Treat a replacement as final anyway: once a file changes, every agent on the machine starts acting on the new text.
+The originals remain in the fix folder until manually deleted. Treat a replacement as final regardless: once a file changes, every agent on the machine begins acting on the new text.
 
 ### Models that cannot run commands
 
-Driving a script step by step takes reliable tool calling, which is where small local models fail first. So the direction can be reversed: the script calls the model. (For small local models there is also a basic edition, [agent-selfcheck-basic](https://github.com/40n14/agent-selfcheck-basic): the same script with instructions of about 3 KB instead of 11 KB, stopping at judging dated lines.)
+Driving a script step by step requires reliable tool calling, which is where small local models fail first. The direction can therefore be reversed: the script calls the model. (For small local models there is also a basic edition, [agent-selfcheck-basic](https://github.com/40n14/agent-selfcheck-basic): the same script with instructions of about 3 KB instead of 11 KB, stopping at judging dated lines.)
 
 ```
 python scripts/selfcheck.py run --api http://127.0.0.1:5001/v1 --model my-local-model
 ```
 
-`--api` is the base address of any OpenAI-style chat API (KoboldCpp, llama.cpp server, Ollama, LM Studio, a hosted API). The script scans, puts each dated line to the model as a one-word question, and writes the report; add `--probe` to run the practice round first. No agent framework is needed. A model run this way judges dated lines at most. The address must be on the same machine unless you add `--allow-remote`, because lines from your notes are sent to it.
+`--api` accepts the base address of any OpenAI-compatible chat API (KoboldCpp, llama.cpp server, Ollama, LM Studio, or a hosted API). The script scans, submits each dated line to the model as a one-word question, and writes the report; add `--probe` to run the practice round first. No agent framework is required. A model run this way judges dated lines at most. The address must be on the same machine unless `--allow-remote` is specified, because lines from the agent's notes are sent to it.
 
-Models that think before answering need room: the default allows 3000 tokens per answer and retries with more when a reply is cut off. A 9B model on a laptop GPU took about a minute per line.
+Models that think before answering need room: the default allows 3000 tokens per answer and retries with more when a reply is cut off. A 9B model on a laptop GPU took about 52 seconds per line.
 
-## Install
+## Installation
 
-Clone or copy this repository into your agent's skills directory, for example `git clone https://github.com/40n14/agent-selfcheck ~/.claude/skills/agent-selfcheck`. Skills directories by agent:
+Clone or copy this repository into the agent's skills directory, for example `git clone https://github.com/40n14/agent-selfcheck ~/.claude/skills/agent-selfcheck`. Skills directories by agent:
 
 - Claude Code: `~/.claude/skills/agent-selfcheck/`
 - Codex: `~/.codex/skills/agent-selfcheck/`
 - DeepSeek Harness: `~/.dsh/skills/agent-selfcheck/` (or `~/.agents/skills/agent-selfcheck/`, which it also reads), or install it as a plugin: [dsh-agent-selfcheck](https://github.com/40n14/dsh-agent-selfcheck)
 - other agents that read `SKILL.md` skills: their skills folder
 
-The check covers every agent it finds on the machine, not only the one running it. What that agent reads goes to its own model provider, so if you use several agents, run the check in the one you trust with all of their files, or limit it with `--platform`.
+The check covers every agent found on the machine, not only the one running it. Content read by that agent is sent to its own model provider. When using multiple agents, either run the check from the one trusted with all agents' files, or limit scope with `--platform`.
 
-For an agent without skill support, put the folder anywhere and tell it: "Read `<path>/agent-selfcheck/SKILL.md` and follow it."
+For an agent without skill support, place the folder anywhere and instruct it: "Read `<path>/agent-selfcheck/SKILL.md` and follow it."
 
-Requires Python 3.8 or newer. No packages to install.
+Requires Python 3.8 or newer. No additional packages are needed.
 
-## Use
+## Usage
 
-Ask your agent: "Run a self-check of your setup." Or drive it yourself:
+Instruct the agent: "Run a self-check of your setup." Alternatively, run the commands directly:
 
 ```
 python scripts/selfcheck.py detect
@@ -94,9 +94,9 @@ python scripts/selfcheck.py next
 python scripts/selfcheck.py report
 ```
 
-`scan` starts the check and `next` shows the current step whenever you need it again; when the check is done, `report` writes `report.md`. To test a model first (optional), run `probe --model "<model name>"` before `scan`, have the model answer the practice questions, run `grade`, and start the scan with the command it prints.
+`scan` starts the check and `next` displays the current step when needed again; when the check is done, `report` writes `report.md`. To test a model first (optional), run `probe --model "<model name>"` before `scan`, have the model answer the practice questions, run `grade`, and start the scan with the command it prints.
 
-To get only the script's findings, with no model involved:
+To obtain only the script's findings, with no model involved:
 
 ```
 python scripts/selfcheck.py scan --depth facts
@@ -105,7 +105,7 @@ python scripts/selfcheck.py report
 
 Useful options for `scan`: `--depth`, `--project <folder>`, `--root <folder>`, `--only-root`, `--platform <key>`, `--exclude <name>`, `--changed-only`, `--lang en|zh`. See [reference/profiles.md](reference/profiles.md).
 
-## What it checks
+## What It Checks
 
 | Found by the script | Judged by the model |
 |---|---|
@@ -119,15 +119,15 @@ Useful options for `scan`: `--depth`, `--project <folder>`, `--root <folder>`, `
 
 ## Privacy
 
-Everything runs locally. The script reads only the files listed in `scripts/profiles.json` plus folders you add, never opens names such as `secrets`, `private`, `diary`, `.env` or `sessions`, and writes check output only under `~/.agent-selfcheck` or the folder you specify with `--out`. Lines that look like keys or passwords are reported by file and line number, never shown. What the model does with the text it reads is governed by your agent, as with any other task. In `run --api` mode, lines from your notes go to the address you give; the script refuses addresses outside your machine unless you allow them.
+Everything runs locally. The script reads only the files listed in `scripts/profiles.json` plus folders added by the operator, never opens names such as `secrets`, `private`, `diary`, `.env` or `sessions`, and writes check output only under `~/.agent-selfcheck` or the folder specified with `--out`. Lines that look like keys or passwords are reported by file and line number, never shown. What the model does with the text it reads is governed by the agent's own policies, as with any other task. In `run --api` mode, lines from notes are sent to the specified address; the script refuses addresses outside the local machine unless explicitly permitted.
 
-## Limits
+## Limitations
 
-- The table of where each platform keeps its files is a best effort and will drift as platforms change. A wrong entry matches nothing and does no harm; fixing one is a small edit to `profiles.json`.
-- Path checking works on prose, which is messy. Expect a few false alarms (paths with spaces, paths on other machines) and treat that section as a list to glance through.
-- The practice round is small. It tells "cannot be relied on" from "can", nothing finer, and a model can score differently on different days.
-- The practice round does not measure the two things that separate models in real use: reading a very large setup without losing the thread, and rewriting a note without dropping what matters. The first is handled by letting you choose the depth; the second by the copy-and-review rule for fixes.
-- Dated-line detection depends on the notes having dates. Undated stale statements are found only at `--depth read`.
+- The table of where each platform keeps its files is maintained on a best-effort basis and will drift as platforms change. An incorrect entry matches nothing and causes no harm; correcting one is a small edit to `profiles.json`.
+- Path checking operates on prose, which is inherently imprecise. A small number of false positives (paths with spaces, paths on other machines) is expected; treat that section as a list to review briefly.
+- The practice round is small. It distinguishes "cannot be relied on" from "can", nothing finer, and a model may score differently on different days.
+- The practice round does not measure the two factors that most differentiate models in real use: reading a very large configuration without losing coherence, and rewriting a note without dropping essential content. The first is addressed by allowing the operator to choose the depth; the second by the copy-and-review rule for fixes.
+- Dated-line detection depends on the notes containing dates. Undated stale statements are found only at `--depth read`.
 - Tested on Windows. Reports from other platforms are welcome.
 
 ## License

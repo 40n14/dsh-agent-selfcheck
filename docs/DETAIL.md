@@ -1,30 +1,30 @@
 # Agent self-check
 
-Agent setups go bad quietly: notes say "currently" about things that changed months ago, paths point at deleted folders, two files give different answers, and files loaded in every session keep growing. This plugin adds the **agent-selfcheck** skill, which finds those things and puts them in front of you.
+AI agent configurations tend to degrade silently: notes reference outdated information as current, paths point to deleted folders, multiple files give conflicting answers, and files loaded in every session accumulate unnecessary content. This plugin adds the **agent-selfcheck** skill, which identifies these issues and presents them in a structured report.
 
 ## How to use
 
 Start a session and say "run a self-check" (or 自检). The model:
 
 1. lists the AI agents found on this computer;
-2. scans the setup at the depth you choose: the script's checks only, plus judging old dated lines (default), or reading every file;
+2. scans the configuration at the depth you choose — script-based checks only, plus evaluation of dated entries (default), or a full read of every file;
 3. writes a report and stops.
 
-The skill was calibrated with DeepSeek flash 1017, so DeepSeek flash and stronger models start right away, without a test. A weaker model, or one it is not sure of, asks you first whether to run a two-minute practice round on sample files.
+The skill was calibrated with DeepSeek flash 1017. DeepSeek flash and stronger models start immediately without a practice round. A weaker model, or one that is uncertain of its own capability, will ask whether to run a two-minute practice round on sample files.
 
 ## What it checks
 
-DeepSeek Harness (`~/.dsh/AGENTS.md`, skills, profile patches, scheduled tasks), Claude Code, Codex, Gemini CLI, Cursor, OpenCode, Windsurf and the shared `~/.agents` folder, plus project folders you name.
+DeepSeek Harness (`~/.dsh/AGENTS.md`, skills, profile patches, scheduled tasks), Claude Code, Codex, Gemini CLI, Cursor, OpenCode, Windsurf and the shared `~/.agents` folder, plus project folders you specify.
 
 ## Safety
 
-- The check changes nothing. The script writes only its own notes under `~/.agent-selfcheck`.
-- Names such as `secrets`, `private`, `diary`, `.env`, `credentials` and `sessions` are never opened.
-- Fixes are made on copies. You read a before/after review and replace the real files yourself with a command that asks three times. The model is told never to run it.
-- What the model reads is sent to the model you use, as with any session. If you keep other agents' private notes on this computer, limit the check with `--platform`.
+- The check modifies nothing. The script writes only its own records under `~/.agent-selfcheck`.
+- Folders and files named `secrets`, `private`, `diary`, `.env`, `credentials` or `sessions` are never opened.
+- Fixes are written to copies. The user reviews a before-and-after comparison and runs the replacement command manually; the command requires three confirmations. The model is instructed never to run it.
+- Content read during the check is sent to whichever model is in use, as in any session. If other agents' private notes reside on this computer, use `--platform` to restrict the scope of the check.
 
 ## Requirements
 
-Python 3.8 or newer on the PATH (`py` on Windows, `python3` elsewhere). No packages to install.
+Python 3.8 or newer on the PATH (`py` on Windows, `python3` elsewhere). No additional packages are required.
 
-Source and the GitHub editions: https://github.com/40n14/agent-selfcheck (MIT licence).
+Source and the GitHub edition: https://github.com/40n14/agent-selfcheck (MIT licence).
