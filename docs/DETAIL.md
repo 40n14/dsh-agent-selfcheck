@@ -7,9 +7,10 @@ Agent setups go bad quietly: notes say "currently" about things that changed mon
 Start a session and say "run a self-check" (or 自检). The model:
 
 1. lists the AI agents found on this computer;
-2. takes a two-minute practice round on sample files, which decides how far its judgment is used;
-3. scans the setup at the depth you choose: the script's checks only, plus judging old dated lines (default), or reading every file;
-4. writes a report and stops.
+2. scans the setup at the depth you choose: the script's checks only, plus judging old dated lines (default), or reading every file;
+3. writes a report and stops.
+
+The skill was calibrated with DeepSeek flash 1017, so DeepSeek flash and stronger models start right away, without a test. A weaker model, or one it is not sure of, asks you first whether to run a two-minute practice round on sample files.
 
 ## What it checks
 

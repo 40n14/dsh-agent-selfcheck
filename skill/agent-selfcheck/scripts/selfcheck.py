@@ -28,7 +28,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-VERSION = "0.2.5"
+VERSION = "0.3.0"
 HERE = os.path.dirname(os.path.abspath(__file__))
 SKILL_DIR = os.path.dirname(HERE)
 STATE_HOME = os.environ.get("AGENT_SELFCHECK_HOME") or os.path.join(
@@ -45,6 +45,9 @@ RESULT_NAME = {"script": "NOT PASSED", "basic": "PASSED FOR SINGLE LINES ONLY", 
 DEPTHS = ["facts", "lines", "read"]
 DEPTH_CEILING = {"script": "facts", "basic": "lines", "full": "read"}
 NOT_TAKEN = "not taken"  # marks a check started without any practice round result
+# The practice round is optional. The skill was calibrated with this model; a model without a
+# result of its own is taken to be at least this capable (the user decides whether to test it).
+CALIBRATED_WITH = "DeepSeek flash 1017"
 
 # Pass line of the practice round. reference/calibration.md says how it was set and
 # lists the measured scores. Blind guessing, or one fixed answer for every line, lands
@@ -1287,15 +1290,16 @@ def cmd_detect(args):
     out("")
     out("This command only looked at which folders exist and counted file names. It read no file contents.")
     out("")
-    out("Next step: the practice round (about two minutes, reads only sample files).")
-    out("Give the model name you were told you are (the short name from your system prompt is fine,")
-    out("for example \"deepseek-flash\"). It is only the label the result is stored under, so that")
-    out("later checks can skip the round:")
-    out("    %s probe --model \"<your model name>\"" % cmd_prefix())
-    out("Only if you were told no name at all:")
-    out("    %s probe" % cmd_prefix())
-    out("Only if the list above already shows YOUR model, tested in the last 90 days, skip the round:")
+    out("Next step: start the check. Give the model name you were told you are (the short name from")
+    out("your system prompt is fine, for example \"deepseek-flash\"); it is the label in the report:")
     out("    %s scan --model \"<your model name>\"" % cmd_prefix())
+    out("")
+    out("The practice round is optional. This skill was calibrated with %s, and a model at least" % CALIBRATED_WITH)
+    out("that capable (current cloud models are) does not need it. If you are a small local model, or")
+    out("not sure you are that capable, tell the user so and let THEM choose whether to run it first")
+    out("(about two minutes, sample files only). Only if they say yes:")
+    out("    %s probe --model \"<your model name>\"" % cmd_prefix())
+    out("If the list above shows a result for YOUR model from the last 90 days, `scan --model` uses it.")
 
 
 def resolve_tier(args):
@@ -1318,7 +1322,7 @@ def resolve_tier(args):
             if not getattr(args, "model", None) and entry.get("model"):
                 args.model = entry["model"]
             return tier, "practice round on %s" % entry["date"]
-    return "script", NOT_TAKEN
+    return "full", NOT_TAKEN   # untested: taken to be at least as capable as CALIBRATED_WITH
 
 
 def cmd_scan(args, forced=None, quiet=False):
@@ -1338,7 +1342,8 @@ def cmd_scan(args, forced=None, quiet=False):
         counts[f["code"]] = counts.get(f["code"], 0) + 1
     out("[agent-selfcheck %s] Scan finished. Nothing was changed." % VERSION)
     out("  run folder: %s" % run)
-    out("  practice round: %s" % (NOT_TAKEN if source == NOT_TAKEN else "%s  (%s)" % (RESULT_NAME[tier].lower(), source)))
+    out("  practice round: %s" % ("not taken (the model is taken to be at least as capable as %s)" % CALIBRATED_WITH
+                                  if source == NOT_TAKEN else "%s  (%s)" % (RESULT_NAME[tier].lower(), source)))
     out("  depth: %s%s" % (depth, "" if depth == asked else "   (you asked for %s; the practice round result allows %s at most)" % (asked, ceiling)))
     if depth != "facts":
         out("  report language: %s   Write every --note and your advice in this language: they are"
@@ -1364,9 +1369,8 @@ def cmd_scan(args, forced=None, quiet=False):
         out("  Tell the user that number; reading is their choice.")
     if tier == "script" and asked != "facts":
         out("")
-        out("NOTE: there is no passed practice round for this model, so this check has the script's")
-        out("findings only. To have dated lines judged or files read, run `%s probe` first" % cmd_prefix())
-        out("and start the scan with the command it prints.")
+        out("NOTE: this model did not pass its practice round (%s), so this check has the script's" % source)
+        out("findings only.")
     out("")
     show_next(run)
     return run
@@ -1752,8 +1756,9 @@ def cmd_status(args):
     run, scan, state = load_run(args)
     lines, pairs, batches = pending(scan, state)
     out("run folder: %s" % run)
-    out("mode: %s   practice round: %s (%s)   depth: %s" % (
-        scan.get("mode"), RESULT_NAME.get(state.get("tier"), "?").lower(), state.get("tier_source", ""), depth_of(state)))
+    taken = "not taken" if state.get("tier_source") == NOT_TAKEN else "%s (%s)" % (
+        RESULT_NAME.get(state.get("tier"), "?").lower(), state.get("tier_source", ""))
+    out("mode: %s   practice round: %s   depth: %s" % (scan.get("mode"), taken, depth_of(state)))
     out("files: %d   script findings: %d" % (len(scan["items"]), len(scan["findings"])))
     out("dated lines: %d answered, %d left" % (len(scan["line_items"]) - len(lines), len(lines)))
     out("pairs left: %d   reading batches left: %d" % (len(pairs), len(batches)))
@@ -1890,15 +1895,24 @@ def cmd_run(args):
     host = api_host(args.api, args.allow_remote)
     out("[agent-selfcheck %s] One-go check. The script calls the model at %s itself." % (VERSION, host))
     out("")
-    out("Step 1 of 3: practice round (lines from sample files, nothing of yours)")
-    probe_run = cmd_probe(argparse.Namespace(model=args.model), quiet=True)
-    run_auto(probe_run, args)
-    scan = read_json(os.path.join(probe_run, "scan.json"))
-    state = read_json(os.path.join(probe_run, "state.json"), {})
-    tier, _ = do_grade(probe_run, scan, state, args.model, auto=True)
-    info = grade_probe(probe_run, scan, state)[1]
+    if args.with_probe:
+        out("Step 1 of 3: practice round (lines from sample files, nothing of yours)")
+        probe_run = cmd_probe(argparse.Namespace(model=args.model), quiet=True)
+        run_auto(probe_run, args)
+        scan = read_json(os.path.join(probe_run, "scan.json"))
+        state = read_json(os.path.join(probe_run, "state.json"), {})
+        tier, _ = do_grade(probe_run, scan, state, args.model, auto=True)
+        info = grade_probe(probe_run, scan, state)[1]
+        source = "practice round: %d of %d right; model called by the script" % (info["line_right"], info["line_total"])
+    else:
+        tier, source = resolve_tier(argparse.Namespace(probe=None, model=args.model))
+        if source == NOT_TAKEN:
+            out("Step 1 of 3: no practice round. This skill was calibrated with %s; a model that is" % CALIBRATED_WITH)
+            out("  less capable, or that you are not sure of, can be tested first by adding --probe")
+            out("  (20 sample lines; on a small local model about 10 to 20 minutes).")
+        else:
+            out("Step 1 of 3: using this model's earlier practice round (%s): %s." % (source, RESULT_NAME[tier].lower()))
     use = "script" if tier == "script" else "basic"
-    source = "practice round: %d of %d right; model called by the script" % (info["line_right"], info["line_total"])
     out("Step 2 of 3: scanning your files (read-only)")
     run = cmd_scan(args, forced=(use, source), quiet=True)
     if use == "basic" and (getattr(args, "depth", None) or "lines") == "lines":
@@ -2362,6 +2376,7 @@ T = {
         "none": "None.", "more": "and %d more (see scan.json)", "file": "File", "line": "Line", "what": "What", "note": "Note",
         "driver": "How the model was run: the script called it directly (%s, model: %s). Unusable replies counted as UNSURE: %d",
         "depth": "Depth of this check", "not_taken": "not taken (no model took part)",
+        "untested": "not taken; the model was taken to be at least as capable as %s, the model this skill was calibrated with",
         "say_facts": "The self-check is finished. Report: {path}\nI checked {files} files. The script found {mech} mechanical issue(s). No model judgment was used in this check.\nNothing was changed. Please read the report and say which items you want fixed.",
         "result_names": {"script": "not passed (the script's findings only)", "basic": "passed for single lines only", "full": "passed"},
         "depth_names": {"facts": "facts (script only)", "lines": "lines (plus judging dated lines)", "read": "read (plus reading every file)"},
@@ -2405,6 +2420,7 @@ T = {
         "none": "没有。", "more": "另有 %d 条（见 scan.json）", "file": "文件", "line": "行", "what": "内容", "note": "说明",
         "driver": "模型的用法：由脚本直接调用（%s，模型：%s）。答得不成样子、按「拿不准」算的：%d 条",
         "depth": "这次查的深度", "not_taken": "没做（这次没有模型参与）",
+        "untested": "没做；按「不弱于 %s（这个技能校准用的模型）」处理",
         "say_facts": "自检做完了。报告在：{path}\n一共检查了 {files} 个文件。脚本查出 {mech} 处机械问题。这次没有用模型来判断。\n没有改动任何文件。请看过报告后说要改哪几条。",
         "result_names": {"script": "没过（只用脚本查到的）", "basic": "只过单句", "full": "过关"},
         "depth_names": {"facts": "只查事实（纯脚本）", "lines": "加上判断带日期的句子", "read": "通读全部文件"},
@@ -2512,7 +2528,7 @@ def build_report(run, scan, state, lang):
     L.append("- %s: %s" % (t["date"], scan["created"].replace("T", " ")))
     depth = depth_of(state)
     if state.get("tier_source") == NOT_TAKEN:
-        L.append("- %s: %s" % (t["tier"], t["not_taken"]))
+        L.append("- %s: %s" % (t["tier"], t["not_taken"] if depth == "facts" else t["untested"] % CALIBRATED_WITH))
     else:
         L.append("- %s: %s (%s)" % (t["tier"], t["result_names"].get(tier, tier), state.get("tier_source", "")))
     L.append("- %s: %s" % (t["depth"], t["depth_names"][depth]))
@@ -2823,6 +2839,8 @@ def main():
 
     p = sub.add_parser("run", help="whole check in one go, the script calling the model (for models that cannot run commands)")
     add_api_args(p)
+    p.add_argument("--probe", dest="with_probe", action="store_true",
+                   help="run the practice round first (optional; for models less capable than %s, or when unsure)" % CALIBRATED_WITH)
     p.add_argument("--depth", choices=["facts", "lines"],
                    help="facts = do not use the model's judgments at all; lines = the model judges dated lines (default)")
     add_scope_args(p)

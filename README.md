@@ -27,7 +27,7 @@ Then in DSH open **Plugins** > **Add plugin** and choose the cloned folder.
 
 ## Use
 
-Start a session and say "run a self-check". The model takes a short practice round, scans at the depth you choose, and writes a report.
+Start a session and say "run a self-check". The model scans at the depth you choose and writes a report. The skill was calibrated with DeepSeek flash 1017, so no practice round is run for DeepSeek flash or stronger models; a weaker model asks you first.
 
 ## Licence
 
@@ -56,7 +56,7 @@ DeepSeek Harness 插件，加上 **agent-selfcheck** 技能：对这台电脑上
 
 ### 用法
 
-开一个会话，说「自检」。模型先做一小轮摸底，再按你选的深度扫描，最后写出报告。
+开一个会话，说「自检」。模型按你选的深度扫描，最后写出报告。这个技能用 DeepSeek flash 1017 校准，DeepSeek flash 和更强的模型不做摸底；更弱的模型会先问你要不要做。
 
 ### 许可
 

@@ -1,4 +1,6 @@
-# How the pass line was set
+# How the skill was calibrated
+
+The skill was calibrated with **DeepSeek flash 1017**, a fast model that many people use (called as `deepseek-flash` through DeepSeek's API on 2026-11-30). It scored full marks, as did every larger model measured below. So since version 0.3.0 the practice round is **optional and not run by default**: a model at least as capable as DeepSeek flash 1017 is taken to pass, because testing it again would only spend the user's quota. A model that is less capable, or that the user is not sure of (mostly small local models), says so, and the user chooses whether to run the round. Under `run --api` the round runs only with `--probe`.
 
 The practice round answers one question: can this model's judgment be used in a self-check? This page says what the round contains, where the pass line sits, and what real models scored. The numbers are measurements, not estimates. The pass line is a choice.
 
@@ -38,7 +40,7 @@ All runs on 2026-11-30, one run per model unless noted. "Agent" means the model 
 | Claude Haiku 5.5 | agent | 20 / 20 | 6 / 6 | 0 | 0 | passed |
 | GPT 6.2 sol (xhigh) | agent (Codex) | 20 / 20 | 6 / 6 | 0 | 0 | passed |
 | Gemini 4 neon (high) | agent (Antigravity) | 20 / 20 | 6 / 6 | 0 | 0 | passed |
-| DeepSeek flash (thinking: high), 3 runs | agent (DeepSeek Harness 0.2.2-rc.5, one-shot mode) | 20 / 20 each | 6 / 6 each | 0 | 0 | passed |
+| DeepSeek flash 1017 (thinking: high), 3 runs — the calibration model | agent (DeepSeek Harness 0.2.2-rc.5, one-shot mode) | 20 / 20 each | 6 / 6 each | 0 | 0 | passed |
 | Qwen3.5 9B, community uncensored build, Q4_K_M | API (KoboldCpp, local GPU) | 20 / 20 | not run | | | passed for single lines only |
 | Qwen3.5 4B, a text-polishing fine-tune, Q4_K_M | API (KoboldCpp, local GPU) | 17 / 20 | not run | | | passed for single lines only |
 

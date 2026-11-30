@@ -1,6 +1,6 @@
 {
   "name": "dsh-agent-selfcheck",
-  "version": "0.2.5",
+  "version": "0.3.0",
   "description": "Read-only self-check of your AI agent setup (instructions, memory, skills, scheduled tasks, settings) as a DeepSeek Harness skill.",
   "type": "module",
   "license": "MIT",

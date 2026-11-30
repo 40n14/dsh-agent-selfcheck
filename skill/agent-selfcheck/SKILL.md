@@ -10,7 +10,7 @@ An agent's setup goes bad quietly. Notes say "currently" about things that chang
 The work is split three ways:
 
 - **The script** does everything that can be counted or looked up: which files exist, sizes, broken paths, index gaps, duplicates, dates.
-- **You** do the judging a script cannot do, if a short practice round shows your judgment can be relied on.
+- **You** do the judging a script cannot do. The skill was calibrated with DeepSeek flash 1017; a less capable model can be tested first with a short practice round, if the user wants that.
 - **The owner** decides how deep to look and what gets fixed. The check itself changes nothing.
 
 ## The one command
@@ -44,13 +44,13 @@ Each of these is here because breaking it has caused real damage or a wrong repo
 
 ## Steps
 
-1. Run the `detect` command above. It lists the agent platforms found on this machine and prints the command for step 2. It only checks which folders exist and counts file names.
-2. Do the practice round: run the `probe` command that `detect` printed and follow the script until `grade` prints the result. Give it the model name you were told you are (the short name from your system prompt is fine); it is only the label the result is stored under. During the round read only what the script shows you and the practice files it names, not this skill's `reference/` files. It takes about two minutes and reads only sample files. There are three possible results:
-   - **passed**: your judgments are used, for everything.
-   - **passed, single lines only**: you judge dated lines; you do not read whole files for problems.
-   - **not passed**: the check uses the script's findings only. That is still a useful report.
+1. Run the `detect` command above. It lists the agent platforms found on this machine and prints the commands for the next steps. It only checks which folders exist and counts file names.
+2. Decide about the practice round. It is **optional, and not done by default**: this skill was calibrated with DeepSeek flash 1017, and a model at least that capable (current cloud models from the major vendors are) is taken to pass. Running it anyway only spends the user's quota.
+   - **You are at least that capable:** skip it and go to step 3. The report says that no practice round was taken.
+   - **You are a small local model, or not sure:** tell the user, in one or two sentences, that the skill was calibrated with DeepSeek flash 1017, that you may judge less reliably, and that a practice round of about two minutes on sample files would show it. Let them choose. Only if they say yes, run the `probe` command that `detect` printed and follow the script until `grade` prints the result; during the round read only what the script shows you and the practice files it names, not this skill's `reference/` files. If they say no, go on; at most judge dated lines (`--depth lines`) and do not make fixes.
+   - If `detect` lists a result for your own model name from the last 90 days, it is used automatically. A practice round has three results: **passed** (your judgments are used for everything), **passed, single lines only** (you judge dated lines only), **not passed** (the script's findings only, still a useful report).
 
-   Do not skip this because you believe you are capable. The round is cheap, and it is how the owner knows the report can be trusted. Skip it only if `detect` lists a result for your own model name from the last 90 days.
+   Give the model name you were told you are (the short name from your system prompt is fine) with `--model`; it is the label in the report and the name a practice result is stored under.
 3. Decide how deep to look. This is the owner's choice, because it is a question of cost:
 
    | `--depth` | What is done | Cost |
@@ -60,7 +60,7 @@ Each of these is here because breaking it has caused real damage or a wrong repo
    | `read` | plus: you read every file, compare across files, review settings and scheduled tasks | the scan prints it in tokens; it can be large |
 
    If the user did not say, use `lines`, and tell them what `read` would cost (the scan prints the number).
-4. Start the check with the `scan` command that `grade` printed. Add what the request needs:
+4. Start the check with the `scan --model` command that `detect` printed (or, after a practice round, the one `grade` printed). Add what the request needs:
    - `--depth facts|lines|read`
    - `--lang en` or `--lang zh` for the language of the report. The scan prints which one it uses; write your notes in that language, because they are copied into the report as you wrote them.
    - `--project "<folder>"` to include a project folder (its AGENTS.md, CLAUDE.md, rules and so on)
@@ -103,7 +103,7 @@ Only after the user has read the report and approved specific items. Follow `ref
 - `SC fix review` writes a before/after document. Give it to the user and tell them, every time, that replacing cannot be undone.
 - The user runs `SC fix apply` themselves in an interactive terminal. It asks for confirmation three times. The script cannot tell whether a person or an AI is typing. As an AI, you must never run it, including with terminal tools.
 
-A model that did not fully pass the practice round does not make fixes at all.
+A model that took the practice round and did not fully pass it, or a less capable model whose user chose to skip the round, does not make fixes at all.
 
 ## Models that cannot run commands
 
@@ -113,7 +113,7 @@ A small local model, or any model reached only through an API, does not have to 
 python "<folder of this skill>/scripts/selfcheck.py" run --api http://127.0.0.1:5001/v1 --model "<model name>"
 ```
 
-`--api` is the base address of any OpenAI-style chat API (KoboldCpp, llama.cpp server, Ollama, LM Studio, a hosted API). The script runs the practice round, scans, puts each dated line to the model as a one-word question, and writes the report. A model run this way judges dated lines at most.
+`--api` is the base address of any OpenAI-style chat API (KoboldCpp, llama.cpp server, Ollama, LM Studio, a hosted API). The script scans, puts each dated line to the model as a one-word question, and writes the report. A model run this way judges dated lines at most. There is no practice round unless the user adds `--probe` (20 sample lines first; worth it for a model less capable than DeepSeek flash 1017, or when unsure). A practice result already stored for the same `--model` name in the last 90 days is used automatically.
 
 The address must be on the same machine unless `--allow-remote` is given, because lines from the user's notes are sent to it. Do not add `--allow-remote` yourself; that is the user's decision. If the API needs a key, pass the *name* of the environment variable that holds it with `--api-key-env`, never the key itself.
 
@@ -121,7 +121,7 @@ With no model at all, `SC scan --depth facts` followed by `SC report` gives the 
 
 ## Running it regularly
 
-Once a month is enough for most setups. A model that gave its name to the practice round (`probe --model "<name>"`) can start later checks with `scan --model "<name>"` and skip the round for 90 days. After a first full read, add `--changed-only`: the script still re-runs all of its own checks on everything and marks findings that were already open last time. To schedule it, use whatever your platform offers (a scheduled task, an automation, cron) with a prompt like: "Run the agent-selfcheck skill. Read-only. Show me the report."
+Once a month is enough for most setups. Start each check with `scan --model "<name>"`; a practice result stored under that name is reused for 90 days. After a first full read, add `--changed-only`: the script still re-runs all of its own checks on everything and marks findings that were already open last time. To schedule it, use whatever your platform offers (a scheduled task, an automation, cron) with a prompt like: "Run the agent-selfcheck skill. Read-only. Show me the report."
 
 ## Files in this skill
 
@@ -129,6 +129,6 @@ Once a month is enough for most setups. A model that gave its name to the practi
 - `reference/not-a-problem.md` - things that look like problems and are not
 - `reference/fixing.md` - how fixes are made: on copies, reviewed by a person, replaced only by that person
 - `reference/profiles.md` - how to add a platform, folders, exclusions, thresholds
-- `reference/calibration.md` - how the pass line of the practice round was set, with measured scores
+- `reference/calibration.md` - how the skill was calibrated with DeepSeek flash 1017, the optional practice round and its pass line, measured scores
 - `scripts/selfcheck.py`, `scripts/profiles.json` - the script and its table of where each platform keeps its files
 - `probe/` - the sample files of the practice round

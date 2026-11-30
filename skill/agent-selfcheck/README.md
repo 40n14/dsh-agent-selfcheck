@@ -13,12 +13,12 @@ An agent's setup goes bad quietly. Notes say "currently" about things that chang
 The job is split three ways.
 
 - **A script** (Python, standard library only) does everything that can be counted or looked up: which files exist, sizes, broken paths, index gaps, exact duplicates, skill headers, dated lines, what changed since the last check.
-- **The model** does the judging a script cannot do, if it passes a short practice round.
+- **The model** does the judging a script cannot do.
 - **You** decide how deep to look and what gets fixed. The check changes nothing.
 
-### A pass line, not a ranking
+### Calibrated with DeepSeek flash 1017; the practice round is optional
 
-We started with three tiers for small, medium and large models. Then we measured, and six cloud models from four vendors all got full marks on the practice round (see [reference/calibration.md](reference/calibration.md)). Ranking capable models against each other on this task tells you nothing. What is worth knowing is whether a model's judgment can be used at all, so the practice round gives one of three results:
+We started with three tiers for small, medium and large models. Then we measured, and six cloud models from four vendors, DeepSeek flash 1017 included, all got full marks on the practice round (see [reference/calibration.md](reference/calibration.md)). Ranking capable models against each other on this task tells you nothing, and testing them every time only spends your quota. So the skill was calibrated with DeepSeek flash 1017, and **a model at least that capable is not tested at all**. A model that is less capable, or that you are not sure of (small local models, mostly), says so and lets you choose whether to run the practice round first. It gives one of three results:
 
 | Result | What the model does in the check |
 |---|---|
@@ -64,7 +64,7 @@ Driving a script step by step takes reliable tool calling, which is where small 
 python scripts/selfcheck.py run --api http://127.0.0.1:5001/v1 --model my-local-model
 ```
 
-`--api` is the base address of any OpenAI-style chat API (KoboldCpp, llama.cpp server, Ollama, LM Studio, a hosted API). The script runs the practice round, scans, puts each dated line to the model as a one-word question, and writes the report. No agent framework is needed. A model run this way judges dated lines at most. The address must be on the same machine unless you add `--allow-remote`, because lines from your notes are sent to it.
+`--api` is the base address of any OpenAI-style chat API (KoboldCpp, llama.cpp server, Ollama, LM Studio, a hosted API). The script scans, puts each dated line to the model as a one-word question, and writes the report; add `--probe` to run the practice round first. No agent framework is needed. A model run this way judges dated lines at most. The address must be on the same machine unless you add `--allow-remote`, because lines from your notes are sent to it.
 
 Models that think before answering need room: the default allows 3000 tokens per answer and retries with more when a reply is cut off. A 9B model on a laptop GPU took about a minute per line.
 
@@ -74,7 +74,7 @@ Clone or copy this repository into your agent's skills directory, for example `g
 
 - Claude Code: `~/.claude/skills/agent-selfcheck/`
 - Codex: `~/.codex/skills/agent-selfcheck/`
-- DeepSeek Harness: `~/.dsh/skills/agent-selfcheck/` (or `~/.agents/skills/agent-selfcheck/`, which it also reads)
+- DeepSeek Harness: `~/.dsh/skills/agent-selfcheck/` (or `~/.agents/skills/agent-selfcheck/`, which it also reads), or install it as a plugin: [dsh-agent-selfcheck](https://github.com/40n14/dsh-agent-selfcheck)
 - other agents that read `SKILL.md` skills: their skills folder
 
 The check covers every agent it finds on the machine, not only the one running it. What that agent reads goes to its own model provider, so if you use several agents, run the check in the one you trust with all of their files, or limit it with `--platform`.
@@ -89,22 +89,12 @@ Ask your agent: "Run a self-check of your setup." Or drive it yourself:
 
 ```
 python scripts/selfcheck.py detect
-python scripts/selfcheck.py probe
-```
-
-Follow the prompts and have the model answer the practice questions. Run `grade` when it finishes.
-
-```
-python scripts/selfcheck.py grade
-```
-
-Use the ID printed by `grade` in place of `<id>` to start the check. Use `next` whenever you need to see the current step again. When the check is done, `report` writes `report.md`.
-
-```
-python scripts/selfcheck.py scan --probe <id>
+python scripts/selfcheck.py scan --model "<model name>"
 python scripts/selfcheck.py next
 python scripts/selfcheck.py report
 ```
+
+`scan` starts the check and `next` shows the current step whenever you need it again; when the check is done, `report` writes `report.md`. To test a model first (optional), run `probe --model "<model name>"` before `scan`, have the model answer the practice questions, run `grade`, and start the scan with the command it prints.
 
 To get only the script's findings, with no model involved:
 

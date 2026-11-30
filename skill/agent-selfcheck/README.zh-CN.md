@@ -13,12 +13,12 @@ AI 的家当是悄悄变坏的。笔记里写着「目前如何如何」，其�
 一件事分给三方。
 
 - **脚本**（Python，只用自带的库）负责所有数得清、查得到的事：有哪些文件、多大、提到的路径还在不在、索引漏了谁、哪些文件一模一样、技能的文件头对不对、哪些句子带着旧日期、和上次检查相比变了什么。
-- **模型**做脚本做不了的判断，前提是它过了一小段摸底题。
+- **模型**做脚本做不了的判断。
 - **你**决定查多深、改哪些。检查本身什么都不改。
 
-### 一条及格线，不排名次
+### 用 DeepSeek flash 1017 校准，摸底可选
 
-一开始我们按大中小分了三档。实测之后发现，四家的六个云端模型在摸底题上全是满分（见 [reference/calibration.md](reference/calibration.md)）。在这件事上给够格的模型排高低，排不出东西。真正有用的只有一个问题：这个模型的判断能不能用。所以摸底只出三种结果：
+一开始我们按大中小分了三档。实测之后发现，四家的六个云端模型（包括 DeepSeek flash 1017）在摸底题上全是满分（见 [reference/calibration.md](reference/calibration.md)）。在这件事上给够格的模型排高低，排不出东西，每次都测只是白花你的额度。所以这个技能用 DeepSeek flash 1017 校准，**不弱于它的模型一律不测**。比它弱、或者拿不准的模型（主要是本机小模型），会先跟你说一声，由你决定要不要先做摸底。摸底出三种结果：
 
 | 结果 | 检查时模型做什么 |
 |---|---|
@@ -64,7 +64,7 @@ AI 的家当是悄悄变坏的。笔记里写着「目前如何如何」，其�
 python scripts/selfcheck.py run --api http://127.0.0.1:5001/v1 --model 我的本机模型 --lang zh
 ```
 
-`--api` 填任何兼容 OpenAI 聊天接口的地址（KoboldCpp、llama.cpp server、Ollama、LM Studio，或者网上的接口）。脚本自己做摸底、扫描，把每句带日期的话变成一道「答一个词」的题发给模型，最后写出报告，不需要任何 agent 框架。这样用的模型最多只判断带日期的句子。地址必须在本机，除非你加 `--allow-remote`，因为笔记里的句子会被发到那个地址。
+`--api` 填任何兼容 OpenAI 聊天接口的地址（KoboldCpp、llama.cpp server、Ollama、LM Studio，或者网上的接口）。脚本自己扫描，把每句带日期的话变成一道「答一个词」的题发给模型，最后写出报告（想先摸底就加 `--probe`），不需要任何 agent 框架。这样用的模型最多只判断带日期的句子。地址必须在本机，除非你加 `--allow-remote`，因为笔记里的句子会被发到那个地址。
 
 会「先想再答」的模型要留够余地：默认每题给 3000 个 token，回答被截断时会自动加量重试。笔记本显卡上跑 9B 模型，一句话大约要一分钟。
 
@@ -74,7 +74,7 @@ python scripts/selfcheck.py run --api http://127.0.0.1:5001/v1 --model 我的本
 
 - Claude Code：`~/.claude/skills/agent-selfcheck/`
 - Codex：`~/.codex/skills/agent-selfcheck/`
-- DeepSeek Harness：`~/.dsh/skills/agent-selfcheck/`（它也读 `~/.agents/skills/agent-selfcheck/`）
+- DeepSeek Harness：`~/.dsh/skills/agent-selfcheck/`（它也读 `~/.agents/skills/agent-selfcheck/`），或者装成插件：[dsh-agent-selfcheck](https://github.com/40n14/dsh-agent-selfcheck)
 - 别的认 `SKILL.md` 的 AI：放它的技能目录
 
 它会查这台电脑上找到的所有 AI，不只是正在跑它的那一个。跑它的 AI 读到的内容会发给那个 AI 自己的模型服务商。所以用好几家 AI 的话，要么在你放心让它看全部文件的那一家里跑，要么用 `--platform` 限定只查哪一家。
@@ -89,22 +89,12 @@ python scripts/selfcheck.py run --api http://127.0.0.1:5001/v1 --model 我的本
 
 ```
 python scripts/selfcheck.py detect
-python scripts/selfcheck.py probe
-```
-
-按提示让模型回答摸底题。答完后运行下面的命令评分。
-
-```
-python scripts/selfcheck.py grade
-```
-
-把 `<id>` 换成 `grade` 打印的编号，再启动检查。需要重看当前步骤时用 `next`。检查做完后，用 `report` 写出 `report.md`。
-
-```
-python scripts/selfcheck.py scan --probe <id>
+python scripts/selfcheck.py scan --model "<模型名>"
 python scripts/selfcheck.py next
 python scripts/selfcheck.py report
 ```
+
+`scan` 开始检查，需要重看当前步骤时用 `next`，做完后 `report` 写出 `report.md`。想先给模型摸底（可选）：在 `scan` 之前跑 `probe --model "<模型名>"`，让模型答完摸底题，跑 `grade`，再用它打印的命令开始扫描。
 
 只想要脚本查出来的部分、不让模型参与：
 

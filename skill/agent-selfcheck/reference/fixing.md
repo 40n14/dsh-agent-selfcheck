@@ -50,10 +50,10 @@ The reason is data loss. An agent that tidies a memory file can drop the one lin
 
 ## Who should do the fixing
 
-- **A model that fully passed the practice round:** all approved fixes, including shortening files and merging notes.
-- **Any other model** (passed for single lines only, not passed, or run through `run --api`): do not fix anything. Tell the owner that a model that passed, or the owner by hand, should make the changes. You can still explain an item.
+- **A model at least as capable as DeepSeek flash 1017** (the default; no practice round needed), **or one that fully passed the practice round:** all approved fixes, including shortening files and merging notes.
+- **Any other model** (a less capable model whose user skipped the round, passed for single lines only, not passed, or run through `run --api`): do not fix anything. Tell the owner that a model that passed, or the owner by hand, should make the changes. You can still explain an item.
 
-Passing the practice round shows that a model reads carefully. It does not make its edits safe. What makes them safe is the review: every change is shown to a person before anything is replaced.
+Reading carefully (which the practice round measures) does not make a model's edits safe. What makes them safe is the review: every change is shown to a person before anything is replaced.
 
 An approval covers the items named and nothing else. "Fix the broken paths" is not permission to shorten a memory file you happened to open.
 
