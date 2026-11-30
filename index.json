@@ -37,11 +37,11 @@
       "versions": [
         {
           "version": "0.3.0",
-          "publishTimestamp": 1796077609,
+          "publishTimestamp": 1796078095,
           "source": {
             "type": "git",
             "url": "https://github.com/40n14/dsh-agent-selfcheck",
-            "commit": "1e648a8181b21c51c99636e5681c44c1e3839f30"
+            "commit": "c6d32eaafcf7a1d16c13c8814a13b544e85ca334"
           }
         }
       ]
